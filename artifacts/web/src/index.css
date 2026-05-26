@@ -1,0 +1,271 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+@import "tw-animate-css";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+
+  --font-sans: var(--app-font-sans);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --background: 0 0% 5%;
+  --foreground: 0 0% 97%;
+  --border: 0 0% 20%;
+
+  --card: 0 0% 8%;
+  --card-foreground: 0 0% 97%;
+  --card-border: 0 0% 20%;
+
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 97%;
+  --popover-border: 0 0% 20%;
+
+  --primary: 221 83% 60%;
+  --primary-foreground: 0 0% 100%;
+
+  --secondary: 0 0% 15%;
+  --secondary-foreground: 0 0% 97%;
+
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 60%;
+
+  --accent: 0 0% 15%;
+  --accent-foreground: 0 0% 97%;
+
+  --destructive: 0 70% 50%;
+  --destructive-foreground: 0 0% 100%;
+
+  --input: 0 0% 15%;
+  --ring: 221 83% 60%;
+
+  --app-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --app-font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    /* Large touch targets for e-ink / touchscreen devices */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  body {
+    @apply font-sans bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    /* Prevent text size adjustment on orientation change */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  /* Minimum touch target size — WCAG 2.5.5 / e-ink usability */
+  button, a, [role="button"], input, select, textarea, label {
+    min-height: 44px;
+  }
+
+  /* Inline links don't need min-height */
+  p a, li a {
+    min-height: unset;
+  }
+
+  /* Focus visible — important for e-ink keyboard navigation */
+  :focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+  }
+}
+
+/* ── E-ink / reduced-motion optimizations ────────────────────────────────────
+   E-ink displays ghost on fast redraws. Disable all animations when
+   the OS/device has prefers-reduced-motion set (BOOX devices support this).
+   ─────────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Replace animated ping with static dot */
+  .animate-ping { display: none; }
+  .animate-bounce { animation: none !important; }
+  .animate-spin { animation: none !important; }
+}
+
+/* ── Mobile layout helpers ───────────────────────────────────────────────────*/
+
+/* Prevent iOS Safari bounce scroll on the full page */
+html, body {
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+#root {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Safe area insets for notched phones */
+.safe-top    { padding-top: env(safe-area-inset-top); }
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────────*/
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+}
+
+/* ── E-ink mode ───────────────────────────────────────────────────────────────
+   Applied when data-eink="true" is set on <html> by the EinkModeProvider.
+   Eliminates animations / transitions that ghost on e-ink displays.
+   ─────────────────────────────────────────────────────────────────────────── */
+[data-eink="true"],
+[data-eink="true"] *,
+[data-eink="true"] *::before,
+[data-eink="true"] *::after {
+  animation-duration:        0.01ms !important;
+  animation-iteration-count: 1      !important;
+  transition-duration:       0.01ms !important;
+  transition-delay:          0ms    !important;
+  scroll-behavior:           auto   !important;
+}
+
+/* Kill named animation classes */
+[data-eink="true"] .animate-spin,
+[data-eink="true"] .animate-ping,
+[data-eink="true"] .animate-bounce,
+[data-eink="true"] .animate-pulse,
+[data-eink="true"] .animate-in {
+  animation: none !important;
+}
+
+/* Remove visual effects that smear on e-ink (shadows, blur, glow) */
+[data-eink="true"] * {
+  box-shadow:              none !important;
+  text-shadow:             none !important;
+  backdrop-filter:         none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Stronger borders and foreground for e-ink contrast */
+[data-eink="true"] {
+  --border:            0 0% 45%;
+  --muted-foreground:  0 0% 72%;
+}
+
+/* ── Touch-scroll containers ──────────────────────────────────────────────────
+   Use on any overflow-y: scroll container that needs iOS momentum scrolling.
+   ─────────────────────────────────────────────────────────────────────────── */
+.scroll-touch {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior:        contain;
+}
+
+/* ── Active-state visual feedback for touch targets ──────────────────────────
+   hover: classes don't fire on touch; active: gives immediate tap feedback.
+   ─────────────────────────────────────────────────────────────────────────── */
+button:active,
+[role="button"]:active,
+a:active {
+  opacity: 0.75;
+}
+
+/* Don't apply active dimming to buttons that already have their own active
+   state (e.g. bottom-nav items, toggle buttons) */
+button[aria-pressed]:active,
+.no-active-dim:active {
+  opacity: 1;
+}
+
+/* ── Dr. Springy mascot animations ───────────────────────────────────────────
+   SVG character animations are defined in DrSpringyCharacter.tsx <defs><style>.
+   E-ink mode kills all SVG animations via `animation: none !important` above.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+/* Listening pulse — used by DrSpringy when mic is active */
+@keyframes springy-pulse {
+  0%   { transform: scale(1);    opacity: 0.8; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+/* desk_idle — slow head sway left/right */
+@keyframes spr-idle {
+  0%,100% { transform: rotate(0deg) translateX(0px); }
+  20%      { transform: rotate(-4deg) translateX(-2px); }
+  50%      { transform: rotate(3deg)  translateX(2px); }
+  80%      { transform: rotate(-2deg) translateX(-1px); }
+}
+
+/* desk_busy — lean forward + subtle up-down writing motion */
+@keyframes spr-busy {
+  0%,100% { transform: rotate(0deg) translateY(0px); }
+  30%      { transform: rotate(6deg) translateY(3px); }
+  60%      { transform: rotate(4deg) translateY(1px); }
+  80%      { transform: rotate(7deg) translateY(4px); }
+}
+
+/* sleeping — tilt to the side, hold */
+@keyframes spr-sleep {
+  0%       { transform: rotate(0deg) translateY(0px); }
+  25%      { transform: rotate(22deg) translateY(6px); }
+  75%,100% { transform: rotate(22deg) translateY(6px); }
+}
+
+/* sleeping — chest breathing rise/fall (applied to whole image opacity rhythm) */
+@keyframes spr-breathe {
+  0%,100% { filter: brightness(0.95) drop-shadow(0 6px 18px rgba(0,0,0,0.45)); }
+  50%      { filter: brightness(1.05) drop-shadow(0 8px 22px rgba(0,0,0,0.5)); }
+}
+
+/* ZZZ bubble float */
+@keyframes spr-zzz {
+  0%   { transform: translate(0,0) scale(0.7); opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 0.6; }
+  100% { transform: translate(14px,-52px) scale(1.3); opacity: 0; }
+}
